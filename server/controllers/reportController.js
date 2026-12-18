@@ -1,6 +1,7 @@
 
 const mongoose = require("mongoose");
 const Report = require("../models/Report");
+const StatusEvent = require("../models/StatusEvent");
 
 const {
   createReportSchema,
@@ -178,10 +179,56 @@ const updateReport = async (req, res, next) => {
   }
 };
 
+// GET STATUS HISTORY FOR A REPORT
+const getReportHistory = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid report ID",
+      });
+    }
+
+    const report = await Report.findById(id);
+
+    if (!report) {
+      return res.status(404).json({
+        success: false,
+        message: "Report not found",
+      });
+    }
+
+    const isOwner = report.reportedBy.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === "admin";
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to view this report history",
+      });
+    }
+
+    const history = await StatusEvent.find({ report: report._id })
+      .populate("changedBy", "name role")
+      .sort({ createdAt: 1 });
+
+    return res.status(200).json({
+      success: true,
+      count: history.length,
+      history,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // EXPORT CONTROLLER FUNCTIONS
 module.exports = {
   createReport,
   getReports,
   getReportById,
   updateReport,
+  getReportHistory,
 };

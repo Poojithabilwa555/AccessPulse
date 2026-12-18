@@ -6,6 +6,7 @@ const {
   getReports,
   getReportById,
   updateReport,
+  getReportHistory,
 } = require("../controllers/reportController");
 
 const protect = require("../middleware/authMiddleware");
@@ -17,6 +18,9 @@ router.post("/", protect, createReport);
 
 // Get all reports.
 router.get("/", protect, getReports);
+
+// Get status history for a report the user may view.
+router.get("/:id/history", protect, getReportHistory);
 
 // Get a single report by ID.
 router.get("/:id", protect, getReportById);
