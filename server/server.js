@@ -12,7 +12,21 @@ const reportRoutes = require("./routes/reportRoutes");
 
 // Security and request configuration
 app.use(helmet());
-app.use(cors());
+const allowedOrigins = (
+  process.env.CORS_ORIGINS ||
+  (process.env.NODE_ENV === "production"
+    ? ""
+    : "http://localhost:5173,http://127.0.0.1:5173")
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    callback(null, !origin || allowedOrigins.includes(origin));
+  },
+}));
 app.use(express.json({ limit: "1mb" }));
 app.use(morgan("dev"));
 
@@ -54,7 +68,7 @@ app.use((req, res) => {
 
 // Central error handler
 app.use((err, req, res, next) => {
-  console.error(err);
+  console.error(err.message);
 
   res.status(err.status || 500).json({
     success: false,

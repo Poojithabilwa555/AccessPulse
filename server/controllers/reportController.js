@@ -1,10 +1,12 @@
 
 const mongoose = require("mongoose");
 const Report = require("../models/Report");
+const StatusEvent = require("../models/StatusEvent");
 
 const {
   createReportSchema,
   updateReportSchema,
+  updateStatusSchema,
 } = require("../validators/reportValidator");
 
 // CREATE A NEW REPORT
@@ -178,10 +180,141 @@ const updateReport = async (req, res, next) => {
   }
 };
 
+// ADMIN: UPDATE REPORT STATUS AND RECORD HISTORY
+const updateReportStatus = async (req, res, next) => {
+  let session;
+
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid report ID",
+      });
+    }
+
+    const validation = updateStatusSchema.safeParse(req.body);
+
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Status validation failed",
+        errors: validation.error.issues.map((issue) => ({
+          field: issue.path.join("."),
+          message: issue.message,
+        })),
+      });
+    }
+
+    session = await mongoose.startSession();
+
+    let updatedReport;
+    let statusChanged = false;
+
+    await session.withTransaction(async () => {
+      const report = await Report.findById(id).session(session);
+
+      if (!report) {
+        const error = new Error("Report not found");
+        error.status = 404;
+        throw error;
+      }
+
+      const previousStatus = report.status;
+      const newStatus = validation.data.status;
+      updatedReport = report;
+
+      if (previousStatus === newStatus) {
+        return;
+      }
+
+      report.status = newStatus;
+      await report.save({ session });
+
+      await StatusEvent.create(
+        [
+          {
+            report: report._id,
+            previousStatus,
+            newStatus,
+            changedBy: req.user._id,
+          },
+        ],
+        { session },
+      );
+
+      updatedReport = report;
+      statusChanged = true;
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: statusChanged
+        ? "Report status updated successfully"
+        : "Report already has this status",
+      report: updatedReport,
+    });
+  } catch (error) {
+    next(error);
+  } finally {
+    if (session) {
+      await session.endSession();
+    }
+  }
+};
+
+// GET STATUS HISTORY FOR A REPORT
+const getReportHistory = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid report ID",
+      });
+    }
+
+    const report = await Report.findById(id);
+
+    if (!report) {
+      return res.status(404).json({
+        success: false,
+        message: "Report not found",
+      });
+    }
+
+    const isOwner = report.reportedBy.toString() === req.user._id.toString();
+    const isAdmin = req.user.role === "admin";
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to view this report history",
+      });
+    }
+
+    const history = await StatusEvent.find({ report: report._id })
+      .populate("changedBy", "name role")
+      .sort({ createdAt: 1 });
+
+    return res.status(200).json({
+      success: true,
+      count: history.length,
+      history,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // EXPORT CONTROLLER FUNCTIONS
 module.exports = {
   createReport,
   getReports,
   getReportById,
   updateReport,
+  updateReportStatus,
+  getReportHistory,
 };

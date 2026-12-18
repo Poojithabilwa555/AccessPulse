@@ -31,41 +31,23 @@ const registerUser = async (req, res, next) => {
 
     const { name, email, password } = validation.data;
 
-    const existingUser = await User.findOne({ email });
-
-    if (existingUser) {
-      return res.status(409).json({
-        success: false,
-        message: "An account with this email already exists",
-      });
-    }
-
     const hashedPassword = await hashPassword(password);
 
-    const user = await User.create({
+    await User.create({
       name,
       email,
       password: hashedPassword,
     });
 
-    const token = generateToken(user);
-
-    return res.status(201).json({
+    return res.status(202).json({
       success: true,
-      message: "User registered successfully",
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      },
+      message: "If an account can be created, you can now sign in.",
     });
   } catch (error) {
     if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message: "An account with this email already exists",
+      return res.status(202).json({
+        success: true,
+        message: "If an account can be created, you can now sign in.",
       });
     }
 
