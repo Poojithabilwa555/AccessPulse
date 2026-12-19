@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from "react-router-dom";
+﻿import { Link, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext";
 import RequireAdmin from "./auth/RequireAdmin";
 import RequireAuth from "./auth/RequireAuth";
@@ -19,6 +19,12 @@ function NotFoundPage() {
   );
 }
 
+function HomePage() {
+  const { user } = useAuth();
+
+  return user?.role === "admin" ? <AdminReportsPage /> : <DashboardPage />;
+}
+
 export default function App() {
   return (
     <Routes>
@@ -28,7 +34,7 @@ export default function App() {
         path="/"
         element={
           <RequireAuth>
-            <DashboardPage />
+            <HomePage />
           </RequireAuth>
         }
       />
