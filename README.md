@@ -33,12 +33,11 @@ The main objectives of AccessPulse are:
 
 1. Provide an easy-to-use interface for reporting accessibility problems.
 2. Allow users to describe issues and provide relevant location information.
-3. Support image uploads to help administrators understand reported problems.
-4. Provide a centralized dashboard for managing reports.
-5. Allow administrators to update the status of reported issues.
-6. Enable users to monitor the progress of their submissions.
-7. Improve transparency and accountability in accessibility issue management.
-8. Promote inclusive and accessible communities.
+3. Provide a centralized dashboard for managing reports.
+4. Allow administrators to update the status of reported issues.
+5. Enable users to monitor the progress of their submissions.
+6. Improve transparency and accountability in accessibility issue management.
+7. Promote inclusive and accessible communities.
 
 ## 4. Key Features
 
@@ -59,17 +58,8 @@ Each report can include:
 - Detailed description.
 - Issue category.
 - Location of the problem.
-- Supporting image, where applicable.
 
-### 4.3 Image Upload
-
-Users can upload images related to the reported accessibility issue.
-
-Images help administrators visually understand the problem and make better decisions when reviewing reports.
-
-Cloudinary is used for image storage and delivery.
-
-### 4.4 User Dashboard
+### 4.3 User Dashboard
 
 Users can access their submitted reports and monitor their progress.
 
@@ -81,21 +71,21 @@ The dashboard provides information about:
 - Submission dates.
 - Current report status.
 
-### 4.5 Administrator Dashboard
+### 4.4 Administrator Dashboard
 
 Administrators can access a centralized dashboard to manage submitted accessibility reports.
 
 Administrative functionality includes:
 
 - Viewing submitted reports.
-- Reviewing issue descriptions and images.
+- Reviewing issue descriptions.
 - Monitoring reported accessibility problems.
 - Updating report statuses.
 - Managing the issue resolution workflow.
 
-### 4.6 Report Status Tracking
+### 4.5 Report Status Tracking
 
-Reports move through different stages of the management process.
+Reports can move through different stages of the management process.
 
 The application supports status tracking, including:
 
@@ -106,7 +96,7 @@ The application supports status tracking, including:
 
 The available status values depend on the application's implemented workflow.
 
-### 4.7 Responsive User Interface
+### 4.6 Responsive User Interface
 
 The frontend is designed to provide a simple and understandable experience across different screen sizes.
 
@@ -124,28 +114,17 @@ The application is developed using the MERN stack.
 | Node.js | Backend JavaScript runtime |
 | Vite | Frontend development and build tool |
 | Mongoose | MongoDB object data modeling |
-| Cloudinary | Image storage and delivery |
 | JWT | Authentication |
 | CSS | Application styling |
 | Git | Version control |
 | GitHub | Source code management |
 
-### Development Tools and AI Assistance
+### Development Tools
 
-The development process also involved AI-assisted coding and problem-solving tools.
-
-**Code0**
-- Assisted with application development and implementation.
-- Helped structure and generate code for application functionality.
-- Supported development iterations and improvements.
-
-**ChatGPT**
-- Assisted with understanding requirements.
-- Helped troubleshoot technical issues.
-- Supported code analysis and debugging.
-- Assisted with documentation and README preparation.
-
-AI-generated suggestions were reviewed and integrated into the application development workflow.
+- Visual Studio Code – Code editor.
+- Code0 VS Code Extension – AI-assisted development.
+- ChatGPT – Technical assistance, troubleshooting, and documentation.
+- Git and GitHub – Version control and source code management.
 
 ## 6. System Architecture
 
@@ -153,9 +132,7 @@ AccessPulse follows a client-server architecture.
 
 The frontend communicates with the backend through REST API endpoints. The backend processes requests, performs authentication and validation, interacts with MongoDB, and returns appropriate responses.
 
-Cloudinary is used separately for image storage and delivery.
-
-### Application Workflow
+### Application Architecture
 
 ```text
              USER / ADMIN
@@ -171,16 +148,12 @@ Cloudinary is used separately for image storage and delivery.
           EXPRESS BACKEND
               (Node.js)
                   |
-          +-------+-------+
-          |               |
-          v               v
-      MONGODB          CLOUDINARY
-       ATLAS           IMAGE STORAGE
-          |               |
-          +-------+-------+
+                  v
+              MONGODB
+               ATLAS
                   |
                   v
-            API RESPONSE
+             API RESPONSE
                   |
                   v
           REACT FRONTEND
@@ -194,10 +167,10 @@ Cloudinary is used separately for image storage and delivery.
 1. A user registers or logs into AccessPulse.
 2. The user accesses the reporting interface.
 3. The user enters the issue details and location.
-4. The user can attach an image to provide additional information.
-5. The frontend sends the report information to the backend.
-6. The backend processes the request and stores the report in MongoDB.
-7. Administrators access the submitted reports through their dashboard.
+4. The frontend sends the report information to the backend.
+5. The backend validates and processes the request.
+6. The report information is stored in MongoDB.
+7. Administrators access submitted reports through their dashboard.
 8. Administrators review reports and update their status.
 9. Users can view the updated status of their reports.
 
@@ -263,7 +236,6 @@ Install the following before starting:
 - npm
 - Git
 - MongoDB Atlas account
-- Cloudinary account
 
 ### Step 1: Clone the Repository
 
@@ -285,7 +257,7 @@ Navigate to the server directory:
 cd server
 ```
 
-Install the dependencies:
+Install dependencies:
 
 ```bash
 npm install
@@ -303,17 +275,11 @@ PORT=5000
 MONGODB_URI=your_mongodb_connection_string
 
 JWT_SECRET=your_jwt_secret
-
-CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
-
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 ```
 
-Replace the placeholder values with the actual credentials from your MongoDB Atlas and Cloudinary accounts.
+Replace the placeholder values with your actual MongoDB Atlas connection string and JWT secret.
 
-**Important:** Never upload `.env` files, database credentials, API secrets, or authentication secrets to GitHub.
+**Important:** Never upload `.env` files, database credentials, or authentication secrets to GitHub.
 
 ### Step 4: Start the Backend Server
 
@@ -324,8 +290,6 @@ npm run dev
 ```
 
 If the project uses a different development script, use the corresponding command defined in `server/package.json`.
-
-The backend should start on the configured port.
 
 ### Step 5: Install Frontend Dependencies
 
@@ -372,7 +336,6 @@ MongoDB stores application information such as:
 - Report categories.
 - Location information.
 - Report status.
-- Image references.
 
 Mongoose is used to define schemas and interact with MongoDB.
 
@@ -384,33 +347,7 @@ The MongoDB connection string is supplied through the `MONGODB_URI` environment 
 
 The application also includes DNS configuration to help resolve MongoDB Atlas SRV records in environments where the default DNS resolver encounters issues.
 
-## 10. Image Storage Using Cloudinary
-
-Cloudinary is integrated to support image uploads for accessibility reports.
-
-### Why Cloudinary?
-
-Storing images directly inside the MongoDB database is generally not ideal for an application that handles user-uploaded images.
-
-Cloudinary provides:
-
-- Cloud-based image storage.
-- Image delivery through a CDN.
-- Image optimization.
-- Accessible image URLs.
-- Reduced need to store image binaries in the application database.
-
-### Image Upload Workflow
-
-1. A user selects an image while submitting a report.
-2. The frontend sends the image through the application's upload workflow.
-3. The backend processes the upload.
-4. Cloudinary stores the image.
-5. Cloudinary returns an image URL.
-6. The application stores the image reference along with the report information.
-7. Administrators can view the uploaded image while reviewing the report.
-
-## 11. Testing and Validation
+## 10. Testing and Validation
 
 The application was checked through development and build validation.
 
@@ -423,7 +360,6 @@ The following areas were considered during testing:
 | Database connection | Checked MongoDB Atlas connectivity |
 | Authentication | Checked registration and login workflows |
 | Issue reporting | Checked report submission functionality |
-| Image upload | Checked image upload integration |
 | Admin dashboard | Checked report visibility and management |
 | Status updates | Checked report status management |
 | Production build | Executed frontend production build |
@@ -436,47 +372,196 @@ The frontend production build was validated using:
 npm run build
 ```
 
-The Vite production build completed successfully, generating the optimized frontend files inside the `dist` directory.
+The Vite production build completed successfully, generating optimized frontend files inside the `dist` directory.
 
-## 12. Screenshots and Application Documentation
+## 11. Screenshots and Application Documentation
 
 The `docs/screenshots/` directory contains screenshots demonstrating the major features and workflows of the AccessPulse application.
 
-### 12.1 User Login
+### 11.1 User Login
 
-The login page allows registered users to securely access the application.
+The login page allows registered users to access the application.
 
 ![AccessPulse Login](docs/screenshots/login.png)
 
-### 12.2 User Dashboard
+### 11.2 User Dashboard
 
 The user dashboard provides access to submitted accessibility reports and their current status.
 
 ![User Dashboard](docs/screenshots/user-dashboard.png)
 
-### 12.3 Create Accessibility Report
+### 11.3 Create Accessibility Report
 
-Users can submit accessibility issues by providing relevant details, descriptions, categories, locations, and supporting images.
+Users can submit accessibility issues by providing relevant details, descriptions, categories, and locations.
 
 ![Create Accessibility Report](docs/screenshots/create-report.png)
 
-### 12.4 Report Details
+### 11.4 Report Details
 
 The report details section provides information about a submitted accessibility issue.
 
 ![Report Details](docs/screenshots/report-details.png)
 
-### 12.5 Administrator Dashboard
+### 11.5 Administrator Dashboard
 
 Administrators can view and manage accessibility reports through a centralized dashboard.
 
 ![Administrator Dashboard](docs/screenshots/admin-dashboard.png)
 
-### 12.6 Report Status History
+### 11.6 Report Status History
 
 The status history screenshot demonstrates the tracking of report updates and their progress through the management workflow.
 
 ![Report Status History](docs/screenshots/status-history.png)
+
+## 12. AI-Assisted Development Experience – Code0
+
+### Overview
+
+During the development of AccessPulse, Code0, an AI-powered development assistant available through the VS Code extension, was used to support different stages of application development.
+
+Code0 assisted with understanding the existing project structure, developing application components, backend implementation, troubleshooting technical issues, and reviewing application changes.
+
+AI-generated suggestions were reviewed and relevant changes were integrated into the development workflow.
+
+The following activities describe the use of AI-assisted development during the project. Only activities actually performed with Code0 should be represented as Code0 contributions.
+
+### Activity 1: Project Understanding and React Component Development
+
+**Objective:**
+
+Understand the existing application structure and develop the frontend components required for AccessPulse.
+
+**How Code0 Helped:**
+
+- Assisted in understanding the existing React project structure.
+- Helped identify the purpose of frontend components and pages.
+- Supported the development and refinement of React components.
+- Helped organize application functionality into reusable components.
+- Assisted with improving the user interface and navigation.
+
+**Independent Verification:**
+
+- Reviewed the generated React code.
+- Ran the frontend using the Vite development server.
+- Checked whether the components rendered correctly.
+- Verified navigation and user interactions through the browser.
+
+**Outcome:**
+
+The React frontend was developed to support user authentication, accessibility issue reporting, user dashboards, and administrative functionality.
+
+### Activity 2: Backend API Development and Integration
+
+**Objective:**
+
+Develop backend functionality to process user requests and connect the frontend with the database.
+
+**How Code0 Helped:**
+
+- Assisted with understanding the Express.js backend structure.
+- Supported the development and organization of API routes.
+- Helped with backend request handling and application logic.
+- Assisted with connecting frontend API calls to backend endpoints.
+- Supported debugging of frontend and backend integration issues.
+
+**Independent Verification:**
+
+- Reviewed the backend implementation.
+- Started the Node.js and Express server.
+- Tested application workflows through the frontend.
+- Checked whether requests were processed and appropriate responses were returned.
+
+**Outcome:**
+
+The backend functionality was organized to support user authentication, accessibility report submission, report retrieval, and administrative report management.
+
+### Activity 3: MongoDB Atlas Integration and DNS Troubleshooting
+
+**Objective:**
+
+Establish a reliable connection between the Node.js backend and MongoDB Atlas.
+
+**How Code0 Helped:**
+
+- Assisted in analyzing the MongoDB connection configuration.
+- Helped investigate DNS resolution issues affecting MongoDB Atlas SRV records.
+- Supported troubleshooting of database connection errors.
+- Helped review the database configuration and connection handling.
+
+**Independent Verification:**
+
+- Inspected the MongoDB connection configuration.
+- Verified the presence of the MongoDB connection string in environment variables.
+- Tested the backend database connection.
+- Checked whether the application could communicate with MongoDB Atlas.
+
+**Outcome:**
+
+The MongoDB connection configuration was improved to address DNS resolution problems, allowing the backend to establish a database connection in the tested environment.
+
+### Activity 4: Application Debugging and Issue Resolution
+
+**Objective:**
+
+Identify and resolve frontend and backend issues encountered during application development.
+
+**How Code0 Helped:**
+
+- Assisted in understanding error messages.
+- Supported debugging of React components and application workflows.
+- Helped analyze backend configuration and API-related problems.
+- Assisted with reviewing code changes and identifying potential implementation issues.
+
+**Independent Verification:**
+
+- Reproduced issues during application execution.
+- Inspected browser output and developer tools.
+- Checked backend terminal messages.
+- Tested the affected application functionality after applying fixes.
+
+**Outcome:**
+
+Development issues were investigated and addressed through iterative debugging and testing, improving application stability.
+
+### Activity 5: Production Build Validation and Documentation
+
+**Objective:**
+
+Prepare the application for submission by validating the frontend build and documenting the project.
+
+**How Code0 Helped:**
+
+- Assisted with reviewing the project structure.
+- Supported analysis of build-related issues.
+- Helped organize technical explanations and development documentation.
+- Assisted with reviewing project documentation.
+
+**Independent Verification:**
+
+- Executed the frontend production build using `npm run build`.
+- Checked the generated production files.
+- Reviewed the README documentation.
+- Verified the screenshots and documentation paths in the GitHub repository.
+
+**Outcome:**
+
+The frontend production build completed successfully, and project documentation was prepared with application screenshots, setup instructions, architecture information, and development details.
+
+### Independent Understanding and Verification
+
+Code0 was used as a development assistance tool rather than as a replacement for understanding the application.
+
+Throughout development:
+
+- AI-generated suggestions were reviewed before integration.
+- Application behavior was checked through actual execution.
+- Frontend and backend functionality was tested.
+- Database connectivity was verified.
+- Build output was examined to identify errors.
+- Implementation decisions were reviewed to ensure they matched the application's requirements.
+
+The development process strengthened practical understanding of full-stack application development, debugging, API integration, database connectivity, and software documentation.
 
 ## 13. Security Considerations
 
@@ -501,12 +586,11 @@ The development workflow involved:
 3. Developing backend APIs.
 4. Integrating MongoDB Atlas.
 5. Implementing authentication and authorization.
-6. Integrating image upload functionality.
-7. Building user and administrator dashboards.
-8. Testing application workflows.
-9. Fixing implementation and configuration issues.
-10. Validating the production build.
-11. Preparing project documentation.
+6. Building user and administrator dashboards.
+7. Testing application workflows.
+8. Fixing implementation and configuration issues.
+9. Validating the production build.
+10. Preparing project documentation.
 
 AI-assisted development tools were used to support implementation, debugging, and code improvements. Changes were reviewed and validated as part of the development process.
 
@@ -514,6 +598,7 @@ AI-assisted development tools were used to support implementation, debugging, an
 
 The following improvements can be considered for future versions:
 
+- Image upload integration using Cloudinary.
 - Email notifications when report statuses change.
 - Real-time notifications for administrators.
 - Interactive maps for identifying reported accessibility problems.
@@ -540,7 +625,7 @@ By providing a centralized reporting and management platform, the application ca
 
 AccessPulse demonstrates how modern web technologies can be used to address practical accessibility challenges.
 
-By combining React, Node.js, Express.js, MongoDB Atlas, and Cloudinary, the application provides a platform for reporting, monitoring, and managing accessibility-related issues.
+By combining React, Node.js, Express.js, and MongoDB Atlas, the application provides a platform for reporting, monitoring, and managing accessibility-related issues.
 
 The project focuses on usability, transparency, and community participation, with the broader goal of helping create more accessible environments.
 
@@ -557,7 +642,5 @@ The project focuses on usability, transparency, and community participation, wit
 **Backend:** Node.js and Express.js
 
 **Database:** MongoDB Atlas
-
-**Image Storage:** Cloudinary
 
 **Version Control:** Git and GitHub
